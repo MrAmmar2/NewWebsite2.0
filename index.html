@@ -3,12 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My New Website</title>
-  <link rel="stylesheet" href="style.css">
+  <title>My Website 2.0 - Login</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+    input { display: block; width: 100%; margin-bottom: 10px; padding: 10px; }
+    button { padding: 10px 20px; cursor: pointer; }
+    #message { margin-top: 10px; color: red; }
+    #welcome { margin-top: 20px; font-weight: bold; }
+  </style>
 </head>
 <body>
-  <h1>Welcome to My New Website!</h1>
-  <p>This is hosted on Firebase.</p>
-  <script src="script.js"></script>
+
+  <h1>Welcome to My Website 2.0</h1>
+
+  <!-- Login/Signup Form -->
+  <form id="auth-form">
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button type="submit" id="login-btn">Login</button>
+    <button type="button" id="signup-btn">Sign Up</button>
+  </form>
+
+  <p id="message"></p>
+  <div id="welcome"></div>
+  <button id="logout-btn" style="display:none;">Logout</button>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js"></script>
+
+  <script>
+    // Your Firebase configuration
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Initialize Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // DOM Elements
+    const authForm = document.getElementById('auth-form');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const message = document.getElementById('message');
+    const welcome = document.getElementById('welcome');
+
+    // Login
+    loginBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(userCredential => {
+          message.textContent = '';
+        })
+        .catch(error => {
+          message.textContent = error.message;
+        });
+    });
+
+    // Sign Up
+    signupBtn.addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(userCredential => {
+          message.textContent = 'Account created! You are now logged in.';
+        })
+        .catch(error => {
+          message.textContent = error.message;
+        });
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      auth.signOut();
+    });
+
+    // Track login state
+    auth.onAuthStateChanged(user => {
+      if(user) {
+        welcome.textContent = `Welcome, ${user.email}!`;
+        logoutBtn.style.display = 'block';
+        authForm.style.display = 'none';
+      } else {
+        welcome.textContent = '';
+        logoutBtn.style.display = 'none';
+        authForm.style.display = 'block';
+      }
+    });
+  </script>
+
 </body>
 </html>
